@@ -1,0 +1,14 @@
+{
+	"name": "bowi",
+	"private": true,
+	"version": "0.0.1",
+	"description": "Bowi Tours monorepo: public site (apps/web) + admin dashboard (apps/admin)",
+	"scripts": {
+		"dev:web": "npm --prefix apps/web run dev",
+		"dev:admin": "npm --prefix apps/admin run dev",
+		"build:web": "npm --prefix apps/web run build",
+		"build:admin": "npm --prefix apps/admin run build",
+		"install:web": "npm --prefix apps/web install",
+		"install:admin": "npm --prefix apps/admin install"
+	}
+}
