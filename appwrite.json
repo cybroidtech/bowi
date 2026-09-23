@@ -775,7 +775,7 @@
             "fallbackFile": "",
             "specification": "s-1vcpu-1gb",
             "enabled": true,
-            "timeout": 30,
+            "timeout": 90,
             "logging": true,
             "path": "./apps/web",
             "vars": []
@@ -785,7 +785,7 @@
             "name": "ADMIN",
             "logging": true,
             "framework": "sveltekit",
-            "timeout": 30,
+            "timeout": 90,
             "installCommand": "npm install",
             "buildCommand": "npm run build",
             "outputDirectory": "./build",
