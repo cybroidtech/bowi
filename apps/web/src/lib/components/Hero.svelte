@@ -1,3 +1,16 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { destinationsApi } from '$lib/utils/appwriteApi';
+  import type { Destination } from '$lib/types';
+
+  let destinations: Destination[] = [];
+
+  onMount(async () => {
+    const response = await destinationsApi.getAllDestinations();
+    destinations = response.data || [];
+  });
+</script>
+
 <!-- Travel Hero Section -->
 <section id="travel-hero" class="travel-hero section dark-background">
 
@@ -28,14 +41,11 @@
             <form action="/tours" class="">
               <div class="form-group mb-3">
                 <label for="destination">Destination</label>
-                <select name="destination" id="destination" class="form-select" required>
-                  <option value="">Choose your destination</option>
-                  <option value="bwindi">Bwindi Impenetrable National Park</option>
-                  <option value="murchison">Murchison Falls National Park</option>
-                  <option value="queen-elizabeth">Queen Elizabeth National Park</option>
-                  <option value="kibale">Kibale National Park</option>
-                  <option value="lake-mburo">Lake Mburo National Park</option>
-                  <option value="rwenzori">Rwenzori Mountains</option>
+                <select name="destination" id="destination" class="form-select">
+                  <option value="">Any destination</option>
+                  {#each destinations as item (item.id)}
+                    <option value={item.id}>{item.name}</option>
+                  {/each}
                 </select>
               </div>
 
@@ -43,13 +53,13 @@
                 <div class="col-md-6">
                   <div class="form-group mb-3">
                     <label for="checkin">Departure Date</label>
-                    <input type="date" name="checkin" id="checkin" class="form-control" required="">
+                    <input type="date" name="checkin" id="checkin" class="form-control">
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
                     <label for="checkout">Return Date</label>
-                    <input type="date" name="checkout" id="checkout" class="form-control" required="">
+                    <input type="date" name="checkout" id="checkout" class="form-control">
                   </div>
                 </div>
               </div>
@@ -81,13 +91,14 @@
 
               <div class="form-group mb-3">
                 <label for="tour-type">Tour Type</label>
-                <select name="tour_type" id="tour-type" class="form-select" required="">
-                  <option value="">Select tour type</option>
+                <select name="tour_type" id="tour-type" class="form-select">
+                  <option value="">Any tour type</option>
                   <option value="gorilla-trekking">Gorilla Trekking</option>
+                  <option value="chimpanzee-tracking">Chimpanzee Tracking</option>
                   <option value="wildlife-safari">Wildlife Safari</option>
                   <option value="cultural-tour">Cultural Tour</option>
                   <option value="adventure">Adventure</option>
-                  <option value="luxury">Luxury Safari</option>
+                  <option value="luxury-safari">Luxury Safari</option>
                 </select>
               </div>
 

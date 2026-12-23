@@ -1,3 +1,7 @@
+<script lang="ts">
+  import NewsletterForm from './NewsletterForm.svelte';
+</script>
+
 <!-- Call To Action Section -->
 <section id="call-to-action" class="call-to-action section light-background">
 
@@ -60,23 +64,7 @@
           </div>
         </div>
 
-        <form class="php-email-form newsletter-form" method="post">
-          <div class="form-wrapper">
-            <input type="email" name="email" class="email-input" placeholder="Your email address" required="">
-            <button type="submit" class="subscribe-btn">
-              <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-
-          <div class="loading">Loading</div>
-          <div class="error-message"></div>
-          <div class="sent-message">Welcome aboard! Check your email for exclusive Ugandan travel offers.</div>
-
-          <div class="trust-indicators">
-            <i class="bi bi-lock"></i>
-            <span>We protect your privacy. Unsubscribe anytime.</span>
-          </div>
-        </form>
+        <NewsletterForm variant="banner" />
       </div>
     </div>
 

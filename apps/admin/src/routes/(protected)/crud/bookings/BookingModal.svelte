@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Modal, Button, Label, Input, Textarea, Select, Alert, Spinner } from 'flowbite-svelte';
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, untrack } from 'svelte';
   import { bookingsService } from '$lib/services/bookings';
   import { toursService } from '$lib/services/tours';
   import type { Booking, Tour } from '$lib/tour-types';
@@ -13,6 +13,7 @@
   }>();
 
   let loading: boolean = $state(false);
+  let formVersion: number = $state(0);
   let error: string = $state('');
   let success: string = $state('');
   let tours: Tour[] = $state([]);
@@ -74,7 +75,7 @@
 
   const loadTours = async () => {
     try {
-      const response = await toursService.getAll();
+      const response = await toursService.getAll(1, 100);
       if (response.success && response.data) {
         tours = response.data.data;
       }
@@ -138,8 +139,8 @@
       error = 'Return date is required';
       return false;
     }
-    if (new Date(returnDate) <= new Date(departureDate)) {
-      error = 'Return date must be after departure date';
+    if (new Date(returnDate) < new Date(departureDate)) {
+      error = 'Return date cannot be before the departure date';
       return false;
     }
     if (adults <= 0) {
@@ -166,20 +167,11 @@
       error = 'Customer country is required';
       return false;
     }
-    if (totalPrice <= 0) {
-      error = 'Total price must be greater than 0';
+    if (totalPrice < 0) {
+      error = 'Total price cannot be negative';
       return false;
     }
     return true;
-  };
-
-  const calculateTotalPrice = () => {
-    // Simple calculation - can be enhanced based on business logic
-    const basePrice = 100000; // Base price per person per day in UGX
-    const days = Math.ceil((new Date(returnDate).getTime() - new Date(departureDate).getTime()) / (1000 * 60 * 60 * 24));
-    const adultPrice = adults * basePrice * days;
-    const childPrice = children * basePrice * days * 0.7; // 30% discount for children
-    totalPrice = adultPrice + childPrice;
   };
 
   const handleSubmit = async () => {
@@ -191,7 +183,7 @@
 
     try {
       const bookingData = {
-        reference: selectedBooking?.reference || `BK${Date.now()}`,
+        reference: selectedBooking?.reference || `BOWI-${Date.now().toString(36).toUpperCase()}`,
         bookingForm: {
           destination: destination.trim(),
           departureDate,
@@ -210,19 +202,7 @@
         tourId: tourId || undefined,
         status,
         totalPrice,
-        paymentStatus,
-        destination: destination.trim(),
-        departureDate,
-        returnDate,
-        adults,
-        children,
-        customerName: customerName.trim(),
-        contactInfo: {
-          name: customerName.trim(),
-          email: customerEmail.trim(),
-          phone: customerPhone.trim(),
-          country: customerCountry
-        }
+        paymentStatus
       };
 
       let response;
@@ -255,8 +235,12 @@
 
   // Load data when component mounts or selectedBooking changes
   $effect(() => {
-    if (selectedBooking !== undefined) {
-      loadBookingData();
+    if (open) {
+      untrack(() => {
+        resetForm();
+        loadBookingData();
+        formVersion += 1;
+      });
     }
   });
 
@@ -265,12 +249,6 @@
     loadTours();
   });
 
-  // Calculate total price when relevant fields change
-  $effect(() => {
-    if (departureDate && returnDate && adults >= 0 && children >= 0) {
-      calculateTotalPrice();
-    }
-  });
 </script>
 
 <Modal bind:open size="xl" class="w-full">
@@ -344,7 +322,7 @@
               <Select id="tourId" bind:value={tourId}>
                 <option value="">No specific tour selected</option>
                 {#each tours as tour (tour.id)}
-                  <option value={tour.id}>{tour.title} - UGX {tour.price}</option>
+                  <option value={tour.id}>{tour.title} - USD {tour.price}</option>
                 {/each}
               </Select>
             </div>
@@ -380,6 +358,9 @@
               <Label for="customerCountry" class="mb-2">Country *</Label>
               <Select id="customerCountry" bind:value={customerCountry} required>
                 <option value="">Select country</option>
+                {#if customerCountry && !countries.includes(customerCountry)}
+                  <option value={customerCountry}>{customerCountry}</option>
+                {/if}
                 {#each countries as country (country)}
                   <option value={country}>{country}</option>
                 {/each}
@@ -412,8 +393,8 @@
             </div>
 
             <div>
-              <Label for="totalPrice" class="mb-2">Total Price (UGX) *</Label>
-              <Input id="totalPrice" type="number" bind:value={totalPrice} min="0" step="1000" placeholder="100000" required />
+              <Label for="totalPrice" class="mb-2">Total Price (USD), 0 = not quoted</Label>
+              <Input id="totalPrice" type="number" bind:value={totalPrice} min="0" step="0.01" placeholder="0" />
             </div>
           </div>
         </div>

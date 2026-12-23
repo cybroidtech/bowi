@@ -55,7 +55,6 @@ export class JsonUtils {
       }
     });
     
-    console.log('Serialized data:', serialized);
     return serialized;
   }
 
@@ -104,7 +103,6 @@ class AppwriteService {
     collectionType: keyof typeof SERIALIZATION_CONFIG
   ): Promise<T> {
     const serializedData = JsonUtils.serializeForStorage(data, collectionType);
-    console.log('Creating document with serialized data:', serializedData);
     
     const result = await databases.createDocument(
       this.databaseId,
@@ -198,19 +196,27 @@ export class BookingService extends AppwriteService {
   private collectionId = appwriteConfig.collections.bookings;
   private collectionType = 'bookings' as const;
 
-  async createBooking(bookingData: BookingForm): Promise<Booking> {
-    const booking: Omit<Booking, '$id' | '$createdAt' | '$updatedAt' | '$permissions'> = {
-      id: this.generateBookingReference(),
-      bookingForm: bookingData, // This will be serialized as JSON
-      status: 'pending',
-      totalPrice: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      paymentStatus: 'pending',
-      reference: this.generateBookingReference()
-    };
+  async createBooking(bookingData: BookingForm, tourId?: string): Promise<Booking> {
+    const reference = this.generateBookingReference();
+    const now = new Date().toISOString();
+    const bookingForm = JSON.stringify(bookingData);
+    if (bookingForm.length > 4000) {
+      throw new Error('Your request is too long. Please shorten the special requests.');
+    }
 
-    return await this.createDocument<Booking>(this.collectionId, booking, this.collectionType);
+    const result = await databases.createDocument(appwriteConfig.databaseId, this.collectionId, ID.unique(), {
+      id: reference,
+      reference,
+      tourId,
+      bookingForm,
+      status: 'pending',
+      paymentStatus: 'pending',
+      totalPrice: 0,
+      createdAt: now,
+      updatedAt: now
+    });
+
+    return { ...(result as unknown as Booking), bookingForm: bookingData };
   }
 
   async getBooking(bookingId: string): Promise<Booking> {
@@ -407,23 +413,18 @@ export class NewsletterService extends AppwriteService {
   private collectionId = appwriteConfig.collections.newsletter;
   private collectionType = 'newsletter' as const;
 
-  async subscribeNewsletter(subscriptionData: NewsletterSubscription): Promise<void> {
-    // Check if already subscribed
-    const { documents } = await this.listDocuments(
-      this.collectionId,
-      this.collectionType,
-      [Query.equal('email', subscriptionData.email)]
-    );
-
-    if (documents.length > 0) {
-      throw new Error('Email already subscribed');
+  // Visitors can create but not read subscriptions, so duplicates are caught by
+  // the unique index on email (409) instead of a lookup.
+  async subscribeNewsletter(subscriptionData: Pick<NewsletterSubscription, 'email'>): Promise<void> {
+    try {
+      await databases.createDocument(appwriteConfig.databaseId, this.collectionId, ID.unique(), {
+        email: subscriptionData.email.trim().toLowerCase(),
+        status: 'active',
+        subscribedAt: new Date().toISOString()
+      });
+    } catch (error: any) {
+      if (error?.code !== 409) throw error;
     }
-
-    await this.createDocument(this.collectionId, {
-      ...subscriptionData,
-      subscribedAt: new Date().toISOString(),
-      status: 'active'
-    }, this.collectionType);
   }
 
   async unsubscribeNewsletter(email: string): Promise<void> {

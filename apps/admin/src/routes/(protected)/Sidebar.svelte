@@ -2,7 +2,7 @@
   import { afterNavigate } from '$app/navigation';
 
   import { Sidebar, SidebarGroup, SidebarItem, SidebarWrapper, SidebarButton, uiHelpers } from 'flowbite-svelte';
-  import { CogOutline, MapPinOutline, TruckOutline, BookOpenOutline, StarOutline, ArrowRightToBracketOutline } from 'flowbite-svelte-icons';
+  import { CogOutline, MapPinOutline, TruckOutline, BookOpenOutline, StarOutline, EnvelopeOutline, UsersOutline, ArrowRightToBracketOutline } from 'flowbite-svelte-icons';
   import { authStore } from '$lib/stores/auth';
   import { goto } from '$app/navigation';
 
@@ -33,6 +33,8 @@
     { name: 'Tours', Icon: TruckOutline, href: '/crud/tours' },
     { name: 'Bookings', Icon: BookOpenOutline, href: '/crud/bookings' },
     { name: 'Testimonials', Icon: StarOutline, href: '/crud/testimonials' },
+    { name: 'Messages', Icon: EnvelopeOutline, href: '/crud/messages' },
+    { name: 'Subscribers', Icon: UsersOutline, href: '/crud/subscribers' },
     { name: 'Settings', Icon: CogOutline, href: '/settings' }
   ];
 

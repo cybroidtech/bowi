@@ -1,19 +1,20 @@
 <script lang="ts">
   import { Modal, Button, Label, Input, Textarea, Alert, Spinner } from 'flowbite-svelte';
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, untrack } from 'svelte';
   import { destinationsService } from '$lib/services/destinations';
   import ImageUpload from '$lib/ImageUpload.svelte';
-  import type { Destination } from '$lib/tour-types';
+  import { lines, tooLong } from '$lib/utils/format';
     import { Tipex } from '@friendofsvelte/tipex';
 
   const dispatch = createEventDispatcher();
 
   let { open = $bindable(false), selectedDestination = $bindable(null) } = $props<{
     open?: boolean;
-    selectedDestination?: Destination | null;
+    selectedDestination?: any;
   }>();
 
   let loading: boolean = $state(false);
+  let formVersion: number = $state(0);
   let error: string = $state('');
   let success: string = $state('');
 
@@ -24,13 +25,12 @@
   let country: string = $state('Uganda');
   let region: string = $state('');
   let attractions: string = $state('');
-  let bestTimeToVisit: string = $state('');
   let travelTips: string = $state('');
 
   // Image handling
   let uploadError: string = $state('');
 
-  const countries = ['Uganda', 'Kenya', 'Tanzania', 'Rwanda'];
+  const countries = ['Uganda', 'Kenya', 'Tanzania', 'Rwanda', 'Democratic Republic of Congo'];
 
   const handleImageUpload = (fileId: string) => {
     image = fileId;
@@ -53,7 +53,6 @@
     country = 'Uganda';
     region = '';
     attractions = '';
-    bestTimeToVisit = '';
     travelTips = '';
     uploadError = '';
     error = '';
@@ -68,7 +67,6 @@
       country = selectedDestination.country || 'Uganda';
       region = selectedDestination.region || '';
       attractions = selectedDestination.attractions?.join('\n') || '';
-      bestTimeToVisit = selectedDestination.bestTimeToVisit || '';
       travelTips = selectedDestination.travelTips?.join('\n') || '';
     } else {
       resetForm();
@@ -88,7 +86,14 @@
       error = 'Country is required';
       return false;
     }
-    return true;
+    error = tooLong([
+      ['Name', name.trim(), 40],
+      ['Region', region.trim(), 40],
+      ['Attraction', lines(attractions), 40],
+      ['Travel tip', lines(travelTips), 40],
+      ['Description', body.trim(), 4000]
+    ]);
+    return !error;
   };
 
   const handleSubmit = async () => {
@@ -99,34 +104,24 @@
     success = '';
 
     try {
-      const destinationData = {
+      const list = lines(attractions);
+      const previous = selectedDestination;
+      // Highlights normally mirror the first three attractions; keep any that were set differently.
+      const custom = previous?.highlights?.length && previous.highlights.join('\n') !== (previous.attractions || []).slice(0, 3).join('\n');
+      const destinationData: any = {
         name: name.trim(),
         description: body.trim(),
         image: image,
         country: country.trim(),
-        region: region.trim() || undefined,
-        location: '0,0', // Default location - should be updated with actual coordinates
-        attractions: attractions
-          .split('\n')
-          .filter((a) => a.trim())
-          .map((a) => a.trim()),
-        highlights: attractions
-          .split('\n')
-          .filter((a) => a.trim())
-          .map((a) => a.trim())
-          .slice(0, 3), // Use first 3 attractions as highlights
-        bestTimeToVisit: bestTimeToVisit.trim() || undefined,
-        travelTips: travelTips
-          .split('\n')
-          .filter((t) => t.trim())
-          .map((t) => t.trim()),
-        rating: selectedDestination?.rating || 0,
-        reviewCount: selectedDestination?.reviewCount || 0,
-        toursCount: selectedDestination?.toursCount || 0,
-        startingPrice: selectedDestination?.startingPrice || 0,
-        createdAt: selectedDestination?.createdAt || new Date().toISOString(),
+        region: region.trim() || null,
+        attractions: list,
+        highlights: custom ? previous.highlights : list.slice(0, 3),
+        travelTips: lines(travelTips),
         updatedAt: new Date().toISOString()
       };
+      if (!previous) {
+        Object.assign(destinationData, { location: '0,0', rating: 0, reviewCount: 0, toursCount: 0, startingPrice: 0, createdAt: new Date().toISOString() });
+      }
 
       let response;
       if (selectedDestination) {
@@ -164,8 +159,12 @@
 
   // Load data when component mounts or selectedDestination changes
   $effect(() => {
-    if (selectedDestination !== undefined) {
-      loadDestinationData();
+    if (open) {
+      untrack(() => {
+        resetForm();
+        loadDestinationData();
+        formVersion += 1;
+      });
     }
   });
 </script>
@@ -222,16 +221,13 @@
               <Input id="region" bind:value={region} placeholder="Enter region or province" />
             </div>
 
-            <div>
-              <Label for="bestTimeToVisit" class="mb-2">Best Time to Visit</Label>
-              <Input id="bestTimeToVisit" bind:value={bestTimeToVisit} placeholder="e.g., December - February" />
-            </div>
-
             <div class="lg:col-span-2">
               <Label for="description" class="mb-2">Description *</Label>
+              {#key formVersion}
               <Tipex {body} onupdate={handleTipexUpdate} id="description" floating focal
                   style="margin-top: 1rem; margin-bottom: 0;" 
                   class="h-[70vh] border border-neutral-200/80"/>
+              {/key}
             </div>
           </div>
         </div>

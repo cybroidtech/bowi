@@ -49,9 +49,11 @@
         {
             "$id": "destinations",
             "$permissions": [
-                "create(\"any\")",
                 "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Destinations",
@@ -114,7 +116,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -123,7 +125,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": null
                 },
                 {
@@ -195,9 +197,11 @@
         {
             "$id": "tours",
             "$permissions": [
-                "create(\"any\")",
                 "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Tours",
@@ -243,7 +247,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -252,7 +256,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -278,7 +282,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -335,7 +339,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -344,7 +348,7 @@
                     "required": false,
                     "array": false,
                     "min": 0,
-                    "max": 9223372036854775807,
+                    "max": 9223372036854776000,
                     "default": 0
                 },
                 {
@@ -401,8 +405,10 @@
             "$id": "bookings",
             "$permissions": [
                 "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Bookings",
@@ -488,9 +494,11 @@
         {
             "$id": "testimonials",
             "$permissions": [
-                "create(\"any\")",
                 "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Testimonials",
@@ -584,9 +592,10 @@
         {
             "$id": "users",
             "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Users",
@@ -672,8 +681,10 @@
             "$id": "contacts",
             "$permissions": [
                 "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")"
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
             ],
             "databaseId": "688b54720013fc0af77e",
             "name": "Contact",
@@ -746,12 +757,68 @@
                 }
             ],
             "indexes": []
+        },
+        {
+            "$id": "newsletter",
+            "$permissions": [
+                "create(\"any\")",
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
+            ],
+            "databaseId": "688b54720013fc0af77e",
+            "name": "Newsletter",
+            "enabled": true,
+            "documentSecurity": false,
+            "attributes": [
+                {
+                    "key": "email",
+                    "required": true,
+                    "array": false,
+                    "default": null,
+                    "type": "string",
+                    "format": "email"
+                },
+                {
+                    "key": "status",
+                    "required": false,
+                    "array": false,
+                    "default": null,
+                    "type": "string",
+                    "size": 40
+                },
+                {
+                    "key": "subscribedAt",
+                    "required": false,
+                    "array": false,
+                    "default": null,
+                    "type": "datetime",
+                    "format": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "email_unique",
+                    "type": "unique",
+                    "attributes": [
+                        "email"
+                    ],
+                    "orders": []
+                }
+            ]
         }
     ],
     "buckets": [
         {
             "$id": "688b54c800228ee5136f",
-            "$permissions": [],
+            "$permissions": [
+                "read(\"any\")",
+                "create(\"label:admin\")",
+                "read(\"label:admin\")",
+                "update(\"label:admin\")",
+                "delete(\"label:admin\")"
+            ],
             "fileSecurity": false,
             "name": "bowi",
             "enabled": true,

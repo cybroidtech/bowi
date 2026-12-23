@@ -1,10 +1,11 @@
 <script lang="ts">
   import { Modal, Button, Label, Input, Textarea, Select, Alert, Spinner, Checkbox } from 'flowbite-svelte';
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, untrack } from 'svelte';
   import { toursService } from '$lib/services/tours';
   import { destinationsService } from '$lib/services/destinations';
   import ImageUpload from '$lib/ImageUpload.svelte';
   import type { Tour, TourDay, Destination } from '$lib/tour-types';
+  import { lines, tooLong } from '$lib/utils/format';
     import { Tipex } from '@friendofsvelte/tipex';
 
   const dispatch = createEventDispatcher();
@@ -15,6 +16,7 @@
   }>();
 
   let loading: boolean = $state(false);
+  let formVersion: number = $state(0);
   let error: string = $state('');
   let success: string = $state('');
   let destinations: Destination[] = $state([]);
@@ -93,7 +95,7 @@
 
   const loadDestinations = async () => {
     try {
-      const response = await destinationsService.getAll();
+      const response = await destinationsService.getAll(1, 100);
       if (response.success && response.data) {
         destinations = response.data.data || response.data;
       }
@@ -143,9 +145,9 @@
       image = selectedTour.image || '';
       price = selectedTour.price;
       duration = selectedTour.duration;
-      maxGroupSize = selectedTour.maxGroupSize || 10;
-      maxSpots = selectedTour.maxSpots || 20;
-      currentSpots = selectedTour.currentSpots || 20;
+      maxGroupSize = selectedTour.maxGroupSize ?? 10;
+      maxSpots = selectedTour.maxSpots ?? 20;
+      currentSpots = selectedTour.currentSpots ?? 20;
       rating = selectedTour.rating || 0;
       reviewCount = selectedTour.reviewCount || 0;
       tourType = selectedTour.tourType;
@@ -238,7 +240,19 @@
       error = 'At least one destination must be selected';
       return false;
     }
-    return true;
+    if (currentSpots > maxSpots) {
+      error = 'Current spots cannot be more than max spots';
+      return false;
+    }
+    error = tooLong([
+      ['Title', title.trim(), 100],
+      ['Highlight', lines(highlights), 40],
+      ['Included item', lines(included), 100],
+      ['Excluded item', lines(excluded), 100],
+      ['Description', body.trim(), 4000],
+      ['Itinerary', JSON.stringify(itinerary), 4000]
+    ]);
+    return !error;
   };
 
   const addItineraryDay = () => {
@@ -319,16 +333,16 @@
         difficulty,
         // Arrays of strings - no serialization needed
         destinations: selectedDestinations,
-        highlights: highlights.split('\n').filter((h) => h.trim()),
-        included: included.split('\n').filter((i) => i.trim()),
-        excluded: excluded.split('\n').filter((e) => e.trim()),
+        highlights: lines(highlights),
+        included: lines(included),
+        excluded: lines(excluded),
         // Object - serialize to JSON string
         badge: badgeText.trim()
           ? JSON.stringify({
               type: badgeType,
               text: badgeText.trim()
             })
-          : undefined,
+          : null,
         // Array of objects - serialize to JSON string
         itinerary: JSON.stringify(itinerary),
         // Array of strings - no serialization needed
@@ -372,8 +386,12 @@
 
   // Load data when component mounts or selectedTour changes
   $effect(() => {
-    if (selectedTour !== undefined) {
-      loadTourData();
+    if (open) {
+      untrack(() => {
+        resetForm();
+        loadTourData();
+        formVersion += 1;
+      });
     }
   });
 
@@ -433,14 +451,16 @@
 
             <div class="lg:col-span-2">
               <Label for="description" class="mb-2">Description *</Label>
+              {#key formVersion}
               <Tipex {body} onupdate={handleTipexUpdate} id="description" floating focal
                   style="margin-top: 1rem; margin-bottom: 0;" 
                   class="h-[70vh] border border-neutral-200/80"/>
+              {/key}
             </div>
 
             <div>
-              <Label for="price" class="mb-2">Price (UGX) *</Label>
-              <Input id="price" type="number" bind:value={price} min="0" step="1000" placeholder="100000" required />
+              <Label for="price" class="mb-2">Price (USD) *</Label>
+              <Input id="price" type="number" bind:value={price} min="0" step="1" placeholder="500" required />
             </div>
 
             <div>

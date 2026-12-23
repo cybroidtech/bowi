@@ -20,7 +20,8 @@ export class BookingsService {
     try {
       const now = new Date().toISOString();
       const response = await databases.createDocument(DATABASE_ID, this.collectionId, ID.unique(), {
-        bookingForm: booking.bookingForm,
+        id: booking.reference,
+        bookingForm: JSON.stringify(booking.bookingForm),
         tourId: booking.tourId,
         status: booking.status,
         totalPrice: booking.totalPrice,
@@ -123,6 +124,7 @@ export class BookingsService {
       const now = new Date().toISOString();
       const response = await databases.updateDocument(DATABASE_ID, this.collectionId, id, {
         ...updates,
+        ...(updates.bookingForm && { bookingForm: JSON.stringify(updates.bookingForm) }),
         updatedAt: now
       });
 

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { browser } from '$app/environment';
+  import { page } from '$app/stores';
   import type { Tour } from '$lib/types';
   import { toursApi } from '$lib/utils/appwriteApi';
     import { getImageUrl } from '$lib/utils/image';
@@ -8,10 +10,17 @@
   let tours: Tour[] = [];
   let loading = true;
   let error: string | null = null;
-  let selectedDestination = '';
-  let selectedTourType = '';
-  let selectedDuration = '';
-  let selectedPriceRange = '';
+
+  // Filters come from the home page search (and can be shared as a link).
+  $: destination = browser ? $page.url.searchParams.get('destination') || '' : '';
+  $: tourType = browser ? $page.url.searchParams.get('tour_type') || '' : '';
+  $: query = browser ? $page.url.search : '';
+  $: filtered = Boolean(destination || tourType);
+  $: shown = tours.filter(
+    (tour) =>
+      (!destination || (tour.destinations || []).includes(destination)) &&
+      (!tourType || tour.tourType === tourType)
+  );
 
   onMount(async () => {
     try {
@@ -28,24 +37,6 @@
       loading = false;
     }
   });
-
-  async function filterTours() {
-    loading = true;
-    try {
-      const params: any = {};
-      if (selectedDestination) params.destination = selectedDestination;
-      if (selectedTourType) params.tourType = selectedTourType;
-      
-      const response = await toursApi.getAllTours(params);
-      if (response.data) {
-        tours = response.data;
-      }
-    } catch (err) {
-      console.error('Error filtering tours:', err);
-    } finally {
-      loading = false;
-    }
-  }
 </script>
 
 <!-- Page Title -->
@@ -83,9 +74,14 @@
       <div class="alert alert-danger" role="alert">
         {error}
       </div>
-    {:else if tours.length > 0}
+    {:else if shown.length > 0}
+      {#if filtered}
+        <p class="text-center mb-4">
+          Showing {shown.length} of {tours.length} tours matching your search. <a href="/tours">Show all tours</a>
+        </p>
+      {/if}
       <div class="row gy-4">
-        {#each tours as tour, index}
+        {#each shown as tour, index (tour.id)}
           <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay={200 + (index * 100)}>
             <div class="tour-card">
               <div class="tour-image">
@@ -108,7 +104,7 @@
                   {/each}
                 </div>
                 <div class="tour-action">
-                  <a href={`/tours/${tour.id}`} class="btn-book">Book Now</a>
+                  <a href={`/tours/${tour.id}${query}`} class="btn-book">Book Now</a>
                   <div class="tour-rating">
                     {#each Array(5) as _, i}
                       {#if i < Math.floor(tour.rating)}
@@ -129,7 +125,11 @@
       </div>
     {:else}
       <div class="text-center py-5">
-        <p>No tours available at the moment.</p>
+        {#if filtered}
+          <p>No tours match that search yet. <a href="/tours">Show all tours</a> or <a href="/contact">ask us to plan one</a>.</p>
+        {:else}
+          <p>No tours available at the moment.</p>
+        {/if}
       </div>
     {/if}
 

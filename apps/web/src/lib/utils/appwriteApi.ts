@@ -20,9 +20,9 @@ import {
 
 // Booking API functions
 export const bookingApi = {
-  async createBooking(bookingData: BookingForm): Promise<ApiResponse<Booking>> {
+  async createBooking(bookingData: BookingForm, tourId?: string): Promise<ApiResponse<Booking>> {
     try {
-      const booking = await bookingService.createBooking(bookingData);
+      const booking = await bookingService.createBooking(bookingData, tourId);
       return {
         success: true,
         data: booking,
@@ -333,13 +333,13 @@ export const contactApi = {
     }
   },
 
-  async subscribeNewsletter(subscriptionData: NewsletterSubscription): Promise<ApiResponse<{ message: string }>> {
+  async subscribeNewsletter(subscriptionData: Pick<NewsletterSubscription, 'email'>): Promise<ApiResponse<{ message: string }>> {
     try {
       await newsletterService.subscribeNewsletter(subscriptionData);
       return {
         success: true,
         data: { message: 'Subscribed successfully' },
-        message: 'Welcome aboard! Check your email for exclusive Ugandan travel offers.'
+        message: 'Thank you, you are on our list.'
       };
     } catch (error) {
       console.error('Newsletter subscription error:', error);

@@ -5,6 +5,7 @@
   import type { Tour } from '$lib/types';
   import { getImageUrl } from '$lib/utils/image';
   import { truncate } from '$lib/utils/string';
+  import BookingForm from '$lib/components/BookingForm.svelte';
 
   let tour: Tour | null = null;
   let loading = true;
@@ -152,7 +153,7 @@
       <!-- Booking Section -->
       <div id="booking" class="booking-section" data-aos="fade-up" data-aos-delay="500">
         <div class="row">
-          <div class="col-lg-8">
+          <div class="col-lg-5">
             <h2>Book Your Adventure</h2>
             <p>Ready to experience the magic of Uganda? Book your spot on this incredible tour and create memories that will last a lifetime.</p>
             
@@ -162,16 +163,16 @@
                 <span class="stat-label">Max Group Size</span>
               </div>
               <div class="stat-item">
-                <span class="stat-number">{tour.currentSpots * 5}</span>
+                <span class="stat-number">{tour.currentSpots}</span>
                 <span class="stat-label">Spots Available</span>
               </div>
             </div>
           </div>
-          <div class="col-lg-4">
+          <div class="col-lg-7">
             <div class="booking-card">
-              <h3>Quick Booking</h3>
-              <p>Contact us to check availability and secure your spot</p>
-              <a href="/contact" class="btn btn-primary btn-lg w-100">Book Now</a>
+              <h3>Request this tour</h3>
+              <p>Send your dates and we will confirm availability and price.</p>
+              <BookingForm {tour} />
             </div>
           </div>
         </div>

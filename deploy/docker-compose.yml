@@ -1,0 +1,32 @@
+name: bowi
+
+# Appwrite stays the backend; these are public client-side IDs from appwrite.json.
+x-appwrite: &appwrite
+  PUBLIC_APPWRITE_ENDPOINT: https://cloud.novabusiness.one/v1
+  PUBLIC_APPWRITE_PROJECT_ID: 688b545c00075b9b953e
+  PUBLIC_APPWRITE_DATABASE_ID: 688b54720013fc0af77e
+  PUBLIC_APPWRITE_STORAGE_ID: 688b54c800228ee5136f
+
+services:
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: ../../deploy/Dockerfile
+      args: *appwrite
+    environment:
+      ORIGIN: https://bowitours.com
+      SITE_URL: https://bowitours.com
+    ports:
+      - "127.0.0.1:4301:3000"
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ../apps/admin
+      dockerfile: ../../deploy/Dockerfile
+      args: *appwrite
+    environment:
+      ORIGIN: https://dash.bowitours.com
+    ports:
+      - "127.0.0.1:4302:3000"
+    restart: unless-stopped

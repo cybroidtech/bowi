@@ -1,9 +1,10 @@
 <script lang="ts">
   import { Modal, Button, Label, Input, Textarea, Select, Alert, Spinner } from 'flowbite-svelte';
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, untrack } from 'svelte';
   import { testimonialsService } from '$lib/services/testimonials';
   import ImageUpload from '$lib/ImageUpload.svelte';
   import type { Testimonial } from '$lib/tour-types';
+  import { tooLong } from '$lib/utils/format';
 
   const dispatch = createEventDispatcher();
 
@@ -13,6 +14,7 @@
   }>();
 
   let loading: boolean = $state(false);
+  let formVersion: number = $state(0);
   let error: string = $state('');
   let success: string = $state('');
 
@@ -81,7 +83,12 @@
       error = 'Rating must be between 1 and 5';
       return false;
     }
-    return true;
+    error = tooLong([
+      ['Name', name.trim(), 40],
+      ['Role', role.trim(), 40],
+      ['Content', content.trim(), 500]
+    ]);
+    return !error;
   };
 
   const handleSubmit = async () => {
@@ -132,8 +139,12 @@
 
   // Load data when component mounts or selectedTestimonial changes
   $effect(() => {
-    if (selectedTestimonial !== undefined) {
-      loadTestimonialData();
+    if (open) {
+      untrack(() => {
+        resetForm();
+        loadTestimonialData();
+        formVersion += 1;
+      });
     }
   });
 </script>

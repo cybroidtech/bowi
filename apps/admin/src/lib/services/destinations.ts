@@ -1,7 +1,7 @@
 import { ID, Query } from 'appwrite';
 import { databases, DATABASE_ID, COLLECTIONS, storage, BUCKETS } from '../appwrite';
 import type { Destination, ApiResponse, PaginatedResponse } from '../tour-types';
-import { slugify } from '../../routes/utils/helpers';
+import { uniqueSlug } from '../utils/slug';
 
 export class DestinationsService {
   private static instance: DestinationsService;
@@ -24,7 +24,11 @@ export class DestinationsService {
         this.collectionId,
         ID.unique(),
         {
-          id: slugify(destination.name),
+          id: await uniqueSlug(this.collectionId, destination.name),
+          country: (destination as any).country,
+          attractions: (destination as any).attractions,
+          travelTips: (destination as any).travelTips,
+          createdAt: (destination as any).createdAt,
           name: destination.name,
           location: destination.location,
           description: destination.description,

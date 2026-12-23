@@ -14,7 +14,7 @@ export const COLLECTIONS = {
   TESTIMONIALS: 'testimonials',
   USERS: 'users',
   CONTACT_FORMS: 'contacts',
-  NEWSLETTER_SUBSCRIPTIONS: 'newsletters'
+  NEWSLETTER_SUBSCRIPTIONS: 'newsletter'
 } as const;
 
 // Storage bucket IDs

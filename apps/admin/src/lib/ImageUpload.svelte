@@ -107,23 +107,12 @@
     }
   };
 
-  const handleDelete = async () => {
-    if (!value) return;
-
-    try {
-      // Only delete if it's an Appwrite file ID (not an external URL)
-      if (value && !value.startsWith('http')) {
-        await imageService.deleteImage(value);
-      }
-
-      value = '';
-      if (fileInput) fileInput.value = '';
-      if (onDelete) onDelete();
-    } catch {
-      const errorMsg = 'Failed to delete image';
-      localError = errorMsg;
-      if (onError) onError(errorMsg);
-    }
+  // Only detaches the picture from this record. The stored file is kept, because
+  // the form may still be cancelled and other records may use the same file.
+  const handleDelete = () => {
+    value = '';
+    if (fileInput) fileInput.value = '';
+    if (onDelete) onDelete();
   };
 
   const handleDragOver = (event: DragEvent) => {
